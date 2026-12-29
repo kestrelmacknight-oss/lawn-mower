@@ -8,6 +8,10 @@ turn the keepers into captioned verticals. Everything runs on your own machine.
 
 Copyright © 2026 GryphonHeart LLC. All rights reserved.
 
+If you want to support you can at https://ko-fi.com/kestrel_macknight
+
+Questions? Ask them at Kestrel_MacKnight@koda.fyi
+
 ## The app
 
 `Lawn Mower.exe` (or `python lawnmower.py`) opens one window with four tabs:
