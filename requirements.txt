@@ -1,0 +1,11 @@
+websockets>=13
+# Lawn Mower's window and tray icon
+pywebview>=5
+pystray
+pillow
+# Captions (optional; without them verticals are made without captions)
+faster-whisper>=1.1
+numpy
+# GPU support for faster-whisper on NVIDIA cards
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9,<10
