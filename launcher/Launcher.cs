@@ -4,7 +4,8 @@
 //   Lawn Mower.exe     opens the window
 //   Auto Clipper.exe   starts Lawn Mower in the tray (for the go-live button)
 //   Review Clips.exe   opens the window on the Clips tab
-// Build with build-launchers.ps1.
+// Uses the Python bundled by the installer (python\pythonw.exe) when there is one, otherwise
+// pythonw.exe from PATH. Build with build-launchers.ps1.
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -15,7 +16,9 @@ static class Launcher {
         string dir = AppDomain.CurrentDomain.BaseDirectory;
         string name = Path.GetFileNameWithoutExtension(Process.GetCurrentProcess().MainModule.FileName).ToLowerInvariant();
         string args = name == "auto clipper" ? " --tray" : name == "review clips" ? " --clips" : "";
-        var psi = new ProcessStartInfo("pythonw.exe", "\"" + Path.Combine(dir, "lawnmower.py") + "\"" + args);
+        string bundled = Path.Combine(dir, "python", "pythonw.exe");
+        string python = File.Exists(bundled) ? bundled : "pythonw.exe";
+        var psi = new ProcessStartInfo(python, "\"" + Path.Combine(dir, "lawnmower.py") + "\"" + args);
         psi.UseShellExecute = false;
         psi.CreateNoWindow = true;
         psi.WorkingDirectory = dir;
