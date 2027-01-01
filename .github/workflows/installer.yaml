@@ -1,0 +1,54 @@
+name: Installer
+
+# Builds LawnMower-Setup-<version>.exe.
+#   - Run it by hand from the Actions tab (Run workflow): the installer is attached to the run.
+#   - Push a tag like v1.6.0: also publishes a GitHub release with the installer.
+#     The tag has to match VERSION in lawnmower.py.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # creating the release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'   # same minor version as the bundled Python in build.ps1
+
+      - name: Check the tag matches the app version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path lawnmower.py -Pattern '^VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} doesn't match VERSION $v in lawnmower.py" }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build the installer
+        shell: powershell   # build.ps1 targets Windows PowerShell 5.1, like the launcher scripts
+        run: .\tools\installer\build.ps1 -Python python
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LawnMower-Setup
+          path: build/installer/output/*.exe
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem build/installer/output/*.exe | Select-Object -First 1
+          gh release create "${{ github.ref_name }}" $exe.FullName --title "Lawn Mower ${{ github.ref_name }}" --generate-notes
